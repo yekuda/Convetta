@@ -2,7 +2,7 @@
 	import JobShell from './JobShell.svelte';
 	import { getLocale } from '$lib/state/locale.svelte';
 	import { ConverterState } from '$lib/state/converter.svelte';
-	import { isCanvasFormat, TARGET_FORMATS, type TargetFormat } from '$lib/formats';
+	import { TARGET_FORMATS, type TargetFormat } from '$lib/formats';
 
 	const locale = getLocale();
 	const converterState = new ConverterState();
@@ -48,14 +48,7 @@
 						disabled={converterState.busy}
 						onclick={() => (formatOpen = !formatOpen)}
 					>
-						<span class="flex items-baseline gap-2">
-							<span>{converterState.format.toUpperCase()}</span>
-							<span class="text-[11px] font-normal text-gray-500 dark:text-slate-400">
-								{isCanvasFormat(converterState.format)
-									? locale.dict.options.inBrowser
-									: locale.dict.options.onServer}
-							</span>
-						</span>
+						<span>{converterState.format.toUpperCase()}</span>
 						<svg class="h-4 w-4 text-gray-500 transition-transform {formatOpen ? 'rotate-180' : ''} dark:text-slate-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
 							<path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
 						</svg>
@@ -71,26 +64,12 @@
 									onclick={() => chooseFormat(value)}
 								>
 									<span>{value.toUpperCase()}</span>
-									<span class="flex items-center gap-2">
-										<!-- Dosyanin cihazdan cikip cikmadigi, secim yapilmadan once gorunuyor. -->
-										<span class="text-[11px] font-normal opacity-80">
-											{isCanvasFormat(value)
-												? locale.dict.options.inBrowser
-												: locale.dict.options.onServer}
-										</span>
-										{#if converterState.format === value}<span aria-hidden="true">✓</span>{/if}
-									</span>
+									{#if converterState.format === value}<span aria-hidden="true">✓</span>{/if}
 								</button>
 							{/each}
 						</div>
 					{/if}
 				</div>
-				{#if !isCanvasFormat(converterState.format)}
-					<!-- Dosya sunucuya gidecekse kullanici bunu dönüştürmeden önce görmeli. -->
-					<p class="mt-2 text-xs leading-5 text-gray-500 dark:text-slate-400">
-						{locale.dict.options.serverNote}
-					</p>
-				{/if}
 			</div>
 
 			<button

@@ -1,8 +1,4 @@
-# Her push ve PR'da: tip kontrolu, testler, uretim derlemesi ve Docker imaji.
-#
-# Docker isi ayri tutuluyor cunku asil degeri Dockerfile'daki ImageMagick
-# kodlayici dogrulamasi: eksik bir kodlayici calisma zamaninda sessizce bos
-# cikti uretir, burada ise build'i kirar ve sorun uretime hic ulasmaz.
+# Her push ve PR’da tip kontrolü, testler ve statik üretim derlemesi.
 name: CI
 
 on:
@@ -53,46 +49,10 @@ jobs:
       - name: Uretim derlemesi
         run: npm run build
 
-  docker:
-    name: Docker imaji
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: docker/setup-buildx-action@v4
-
-      # Yalnizca derlenir, hicbir yere itilmez: amac Dockerfile'in ve
-      # ImageMagick kodlayici dogrulamasinin bozulmadigini gormek.
-      - uses: docker/build-push-action@v7
-        with:
-          context: .
-          push: false
-          load: true
-          tags: convetta:ci
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-
-      - name: Konteyner ayaga kalkiyor mu
-        run: |
-          docker run -d --name convetta-ci -p 8787:8787 convetta:ci
-          for i in $(seq 1 30); do
-            if curl -fsS http://127.0.0.1:8787/ > /dev/null; then
-              echo "Sunucu yanit veriyor."
-              exit 0
-            fi
-            sleep 1
-          done
-          echo "Sunucu 30 saniyede yanit vermedi."
-          docker logs convetta-ci
-          exit 1
-
-      - if: always()
-        run: docker rm -f convetta-ci || true
-
   # Security fix PRs from Dependabot merge themselves once every check above passes,
   # so they never pile up on the repository page.
   dependabot-merge:
-    needs: [kontrol, docker]
+    needs: kontrol
     if: github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]'
     runs-on: ubuntu-latest
     permissions:

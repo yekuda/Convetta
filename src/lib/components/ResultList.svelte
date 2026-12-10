@@ -67,8 +67,6 @@
 							{entry.name}
 						</span>
 						<span class="block text-xs text-gray-500 dark:text-slate-400">
-							<!-- Kaynak -> cikti boyutu; olculer yalnizca tarayicida uretilen
-							     ciktilar icin biliniyor (sunucu yolunda 0 kaliyor). -->
 							{formatBytes(entry.sourceSize)} → {formatBytes(entry.size)}
 							{#if entry.width > 0 && entry.height > 0}
 								· {entry.width} × {entry.height}

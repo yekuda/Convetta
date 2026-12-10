@@ -18,7 +18,7 @@ Bir güvenlik açığı bulduğunu düşünüyorsan **lütfen herkese açık bir
 Bildirimde şunları paylaşırsan çok yardımcı olur:
 
 - Açığın türü ve etkisi
-- Etkilenen adres ya da dosya (`src/routes/api/convert/+server.ts` gibi)
+- Etkilenen adres ya da dosya (`src/lib/convert.ts` gibi)
 - Yeniden üretme adımları — mümkünse en küçük hâliyle
 - Varsa bir kavram kanıtı
 
@@ -30,33 +30,20 @@ girene kadar gizli tutmanı rica ederim.
 
 Aşağıdakiler kapsam **içindedir**:
 
-- `/api/convert` ucu: girdi doğrulama, ImageMagick'e komut geçirme, kaynak tüketimi
-- Güvenlik başlıkları ve CSP (`server/security.js`)
-- Kanonikleştirme ve yönlendirme mantığı (`server/canonical.js`)
+- Güvenlik başlıkları ve CSP (`static/_headers`)
+- Kanonikleştirme ve yönlendirme mantığı (`static/_redirects`)
 - İstemci tarafı dönüşüm ve dosya işleme (`src/lib/`)
-- Konteyner yapılandırması (`Dockerfile`)
 
 Kapsam **dışındadır**:
 
-- Hız sınırının yeterliliği üzerine kuramsal tartışmalar (sınır bilinçli olarak
-  gevşek: amaç kötüye kullanımı tümüyle engellemek değil, tek bir istemcinin
-  konteyneri doyurmasını önlemek)
 - Kullanıcı etkileşimi gerektirmeyen, etkisi olmayan başlık/yapılandırma önerileri
-- Üçüncü taraf altyapıdaki (Dokploy, Traefik, alan adı sağlayıcısı) sorunlar
+- Üçüncü taraf altyapıdaki (Cloudflare Pages, alan adı sağlayıcısı) sorunlar
 - Otomatik tarayıcı çıktısının doğrulanmamış hâli
 
 ## Tasarım gereği alınan önlemler
 
 Bildirim göndermeden önce şunların zaten yerinde olduğunu bilmen zaman kazandırabilir:
 
-- Girdi türü **dosya adına değil ilk baytlara** bakılarak doğrulanır
-  (`sniffImageType`), böylece imajda Ghostscript kurulu olmasına rağmen
-  ImageMagick'e PDF/PS girdisi hiç ulaşmaz.
-- Gövde ham ikilidir, multipart değil — sunucuda multipart ayrıştırıcısı yok.
-- ImageMagick argümanları kabuktan geçmez; `child_process` ile doğrudan
-  çalıştırılır ve zaman aşımında öldürülür.
-- ImageMagick bellek, alan ve boyut limitleriyle çalıştırılır (`-limit area/width/height`),
-  böylece sıkıştırma bombaları bellek ayrılmadan önce reddedilir; diske taşma tümüyle
-  kapalıdır (`-limit disk 0`).
-- Konteyner root olmayan `node` kullanıcısıyla, salt okunur uygulama dizininde çalışır.
-- Dönüşüm çıktısı `no-store, private` ile döner; hiçbir dosya diske yazılıp bırakılmaz.
+- Görseller tarayıcıda işlenir ve dosya başına 20 MB sınırı burada uygulanır.
+- Pages güvenlik başlıklarını ve içerik güvenliği politikasını `static/_headers`
+  dosyasından uygular.

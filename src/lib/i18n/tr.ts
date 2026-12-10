@@ -4,7 +4,7 @@ export const tr: Dictionary = {
 	meta: {
 		title: 'Ücretsiz Çevrimiçi Görsel Dönüştürücü — JPG, PNG, WEBP ve GIF | Convetta',
 		description:
-			'JPG, PNG, WEBP ve GIF görsellerini çevrimiçi ve ücretsiz dönüştürün. Birden çok dosyayı tek seferde dönüştürüp ZIP olarak indirin. JPG, PNG ve WEBP tarayıcınızdan hiç çıkmaz.'
+			'JPG, PNG, WEBP ve GIF görsellerini çevrimiçi ve ücretsiz dönüştürün. Birden çok dosyayı tek seferde dönüştürüp ZIP olarak indirin. Tüm dosyalar cihazınızda kalır.'
 	},
 	nav: {
 		home: 'Ana sayfa',
@@ -36,10 +36,6 @@ export const tr: Dictionary = {
 		format: 'Hedef Formatı Seçin:',
 		quality: 'Kalite',
 		qualityHint: 'JPEG ve WEBP çıktısı için geçerlidir.',
-		inBrowser: 'Tarayıcınızda dönüştürülür',
-		onServer: 'Sunucumuzda işlenir',
-		serverNote:
-			'GIF, ICO ve PDF için tarayıcıda kodlayıcı yok; bu dosyalar sunucumuzda dönüştürülür ve hemen ardından silinir.'
 	},
 	actions: {
 		convert: 'Dönüştür',
@@ -66,8 +62,6 @@ export const tr: Dictionary = {
 		tooLargeDetail: 'Bu görsel {size}. Convetta dosya başına en fazla 20 MB kabul ediyor.',
 		decode: 'Görsel okunamadı. Dosya bozuk olabilir.',
 		encode: 'Tarayıcınız bu formatı üretemiyor.',
-		server: 'Sunucu tarafındaki dönüşüm başarısız oldu. Lütfen tekrar deneyin.',
-		unavailable: 'Sunucu şu anda yoğun. Biraz bekleyip tekrar deneyin.',
 		zip: 'ZIP dosyası oluşturulamadı.',
 		clipboard: 'Yapıştırılan içerik bir görsel değil. Bir görsel kopyalayıp tekrar deneyin.'
 	},
@@ -194,11 +188,11 @@ export const tr: Dictionary = {
 		sections: [
 			{
 				heading: 'Görselleriniz',
-				body: 'JPEG, PNG ve WEBP dönüşümleri ile tüm boyutlandırma işlemleri tamamen tarayıcınızın içinde gerçekleşir. Bu dosyalar hiçbir zaman yüklenmez, saklanmaz ve bizim tarafımızdan görülmez. GIF, ICO ve PDF dönüşümleri için tarayıcıda kodlayıcı yoktur: dosya şifreli bağlantı üzerinden sunucumuza gider, bellekte dönüştürülür, size geri döner ve atılır. GIF ve PDF doğrudan dönüştürücünün içinden akar, diske hiç dokunmaz. Tek istisna ICO’dur; o kodlayıcı akışa yazamadığı için sonuç geçici bir dosyaya yazılır ve indirmeniz gönderilir gönderilmez silinir. Hiçbir veri tabanına yazılmaz, istekten sonra hiçbir şey saklanmaz.'
+				body: 'Tüm dönüştürme ve boyutlandırma işlemleri tarayıcınızda gerçekleşir. Dosyalarınız cihazınızda kalır.'
 			},
 			{
 				heading: 'Topladığımız veriler',
-				body: 'Hesap açmanızı istemiyoruz; takip veya reklam çerezi kullanmıyoruz. Dil ve tema tercihiniz localStorage ile tarayıcınızda saklanır ve cihazınızdan çıkmaz. Sunucumuz güvenlik ve hız sınırlaması için kısa ömürlü istek kayıtları (IP adresi, zaman, istenen yol) tutar.'
+				body: 'Hesap açmanız gerekmez. Takip ve reklam çerezi kullanmıyoruz. Dil ve tema tercihiniz tarayıcınızda saklanır.'
 			},
 			{
 				heading: 'Üçüncü taraflar',
@@ -241,7 +235,7 @@ export const tr: Dictionary = {
 			},
 			{
 				title: 'Hedef formatı seçin',
-				body: 'JPG, PNG, WEBP, GIF, ICO veya PDF seçin. Her seçeneğin yanında tarayıcınızda mı yoksa sunucumuzda mı üretildiği yazar.'
+				body: 'JPG, PNG, WEBP, GIF, ICO veya PDF seçin.'
 			},
 			{
 				title: 'Dönüştürün',
@@ -262,10 +256,7 @@ export const tr: Dictionary = {
 			bestFor: 'Ne için uygun?',
 			transparency: 'Saydamlık',
 			compression: 'Sıkıştırma',
-			where: 'Nerede dönüşür?'
 		},
-		inBrowser: 'Tarayıcınızda',
-		onServer: 'Sunucumuzda',
 		rows: [
 			{
 				format: 'JPG',
@@ -304,7 +295,7 @@ export const tr: Dictionary = {
 				compression: 'Görsel olduğu gibi gömülür'
 			}
 		],
-		note: 'Convetta hareketsiz görsel üretir. Hareketli bir GIF’i JPG, PNG veya WEBP’ye dönüştürdüğünüzde ilk kare alınır.',
+		note: 'Hareketli bir GIF’i JPG, PNG veya WEBP’ye dönüştürdüğünüzde ilk kare alınır.',
 		resizeLink: 'Yalnızca ölçüyü mü değiştirmek istiyorsunuz? Görsel boyutlandırıcıyı kullanın'
 	},
 	processing: {
@@ -315,12 +306,12 @@ export const tr: Dictionary = {
 				body: 'Görseli tarayıcınız çözer ve Canvas API ile yeniden kodlar. Dosya hiçbir yere gönderilmez; bu yüzden yavaş bağlantıda da çalışmaya devam eder. Tüm boyutlandırma işlemleri de aynı şekilde yürür.'
 			},
 			{
-				heading: 'Sunucumuzda — GIF, ICO, PDF',
-				body: 'Bu üç formatı hiçbir tarayıcı kodlayamaz; bu yüzden görsel şifreli bağlantı üzerinden sunucumuza gider ve ImageMagick ile dönüştürülür. GIF ve PDF doğrudan dönüştürücünün içinden akar, diske hiç dokunmaz. Tek istisna ICO: o kodlayıcı akışa yazamadığı için sonuç geçici bir dosyaya yazılır ve indirmeniz gönderilir gönderilmez silinir. Hiçbir veri tabanına yazılmaz, elimizde kopyası kalmaz.'
+				heading: 'Tarayıcınızda — GIF, ICO, PDF',
+				body: 'Bu biçimler de cihazınızda üretilir. ICO dosyasında altı ikon boyutu bulunur. Hareketli GIF’ten PDF oluşturduğunuzda her kare ayrı bir sayfaya yerleştirilir.'
 			},
 			{
 				heading: 'Gerçekten uyguladığımız sınırlar',
-				body: 'Dosya başına 20 MB; bu sınır daha hiçbir şey gönderilmeden tarayıcınızda denetlenir. Sunucu tarafındaki dönüşümler 20 saniyede kesilir, IP başına dakikada 30 istekle sınırlanır ve gelen verinin gerçekten görsel olduğu bayt düzeyinde doğrulanır.'
+				body: 'Tarayıcınız dosya başına 20 MB sınırını dönüşüm başlamadan kontrol eder.'
 			},
 			{
 				heading: 'Yapmadıklarımız',
@@ -334,7 +325,7 @@ export const tr: Dictionary = {
 		items: [
 			{
 				q: 'Dosyalarım bir sunucuya yükleniyor mu?',
-				a: 'Hedef formata bağlı. JPG, PNG ve WEBP’yi kendi tarayıcınız kodlar; bu dosyalar cihazınızdan hiç çıkmaz. GIF, ICO ve PDF için tarayıcıda kodlayıcı yoktur: görsel şifreli bağlantı üzerinden sunucumuza gider, bellekte dönüştürülür, size döner ve atılır. Kopyasını saklamayız, hiçbir veri tabanına yazmayız.'
+				a: 'Tüm biçimlerde dosyalar cihazınızda kalır. Dönüştürme ve boyutlandırma tarayıcınızda yapılır.'
 			},
 			{
 				q: 'En büyük dosya boyutu nedir?',
@@ -358,11 +349,11 @@ export const tr: Dictionary = {
 			},
 			{
 				q: 'Hareketli bir GIF’i dönüştürdüğümde ne olur?',
-				a: 'Yalnızca ilk kare kalır. JPG, PNG ve WEBP çıktısı hareketsiz bir görseldir; hareketli bir GIF bunlardan birine dönüştürüldüğünde ilk karesi alınır, gerisi düşer. GIF’e dönüştürdüğünüzde mevcut animasyon korunur.'
+				a: 'JPG, PNG, WEBP ve ICO ilk kareyi kullanır. GIF çıktısı animasyonu korur. PDF’de her kare ayrı sayfaya yerleştirilir.'
 			},
 			{
 				q: 'Convetta ücretsiz mi?',
-				a: 'Evet, üstelik hesap açmanız da gerekmiyor. Tek sınırlar teknik olanlar: dosya başına 20 MB ve sunucu tarafındaki dönüşümlerde, tek bir ziyaretçi sırayı kapatmasın diye uygulanan hız sınırı.'
+				a: 'Evet. Hesap açmadan dosya başına 20 MB’a kadar görsel dönüştürebilirsiniz.'
 			},
 			{
 				q: 'Telefon ve tablette çalışıyor mu?',

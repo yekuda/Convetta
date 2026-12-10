@@ -7,7 +7,7 @@ export const en = {
 	meta: {
 		title: 'Free Online Image Converter — JPG, PNG, WEBP & GIF | Convetta',
 		description:
-			'Convert JPG, PNG, WEBP and GIF images online for free. Convert several files at once and download them as a ZIP. JPG, PNG and WEBP never leave your browser.'
+			'Convert JPG, PNG, WEBP and GIF images online for free. Convert several files at once and download them as a ZIP. All files stay on your device.'
 	},
 	nav: {
 		home: 'Homepage',
@@ -39,10 +39,6 @@ export const en = {
 		format: 'Choose Target Format:',
 		quality: 'Quality',
 		qualityHint: 'Applies to JPEG and WEBP output.',
-		inBrowser: 'Converted in your browser',
-		onServer: 'Processed on our server',
-		serverNote:
-			'GIF, ICO and PDF have no browser encoder, so those files are converted on our server and deleted immediately afterwards.'
 	},
 	actions: {
 		convert: 'Convert',
@@ -69,8 +65,6 @@ export const en = {
 		tooLargeDetail: 'This image is {size}. Convetta accepts files up to 20 MB each.',
 		decode: 'The image could not be read. It may be corrupted.',
 		encode: 'Your browser cannot produce this format.',
-		server: 'Server-side conversion failed. Please try again.',
-		unavailable: 'The server is busy right now. Wait a moment and try again.',
 		zip: 'The ZIP file could not be created.',
 		clipboard: 'The pasted content is not an image. Copy an image and try again.'
 	},
@@ -197,11 +191,11 @@ export const en = {
 		sections: [
 			{
 				heading: 'Your images',
-				body: 'JPEG, PNG and WEBP conversions and all resizing happen entirely inside your browser. Those files are never uploaded, never stored and never seen by us. GIF, ICO and PDF conversions have no browser encoder: the file is sent to our server over an encrypted connection, converted in memory, returned to you and discarded. GIF and PDF are streamed straight through the converter and never touch the disk. ICO is the single exception, because that encoder cannot write to a stream: the result is written to a temporary file that is deleted as soon as your download has been sent. Nothing is written to a database or kept after the request.'
+				body: 'All conversions and resizing happen in your browser. Your files stay on your device.'
 			},
 			{
 				heading: 'Data we collect',
-				body: 'We do not require an account and we do not use tracking or advertising cookies. Your language and theme preference are stored in your browser with localStorage and never leave your device. Our server keeps short-lived request logs (IP address, time, requested path) for security and rate limiting.'
+				body: 'You can use Convetta without an account. We use no tracking or advertising cookies. Your browser stores your language and theme preferences.'
 			},
 			{
 				heading: 'Third parties',
@@ -244,7 +238,7 @@ export const en = {
 			},
 			{
 				title: 'Choose the target format',
-				body: 'Pick JPG, PNG, WEBP, GIF, ICO or PDF. Each option says whether it is produced in your browser or on our server.'
+				body: 'Pick JPG, PNG, WEBP, GIF, ICO or PDF.'
 			},
 			{
 				title: 'Convert',
@@ -265,10 +259,7 @@ export const en = {
 			bestFor: 'Best for',
 			transparency: 'Transparency',
 			compression: 'Compression',
-			where: 'Converted'
 		},
-		inBrowser: 'In your browser',
-		onServer: 'On our server',
 		rows: [
 			{
 				format: 'JPG',
@@ -307,7 +298,7 @@ export const en = {
 				compression: 'The image is embedded as it is'
 			}
 		],
-		note: 'Convetta produces still images. Converting an animated GIF to JPG, PNG or WEBP keeps its first frame.',
+		note: 'Converting an animated GIF to JPG, PNG or WEBP keeps its first frame.',
 		resizeLink: 'Only need different dimensions? Use the image resizer'
 	},
 	processing: {
@@ -318,12 +309,12 @@ export const en = {
 				body: 'Your browser decodes the image and re-encodes it with the Canvas API. The file is never sent anywhere, which is also why the conversion keeps working on a slow connection. Every resize works the same way.'
 			},
 			{
-				heading: 'On our server — GIF, ICO, PDF',
-				body: 'No browser can encode these three, so the image travels over an encrypted connection to our server and is converted with ImageMagick. GIF and PDF are streamed straight through the converter and never touch the disk. ICO is the exception: that encoder cannot write to a stream, so the result goes to a temporary file that is deleted as soon as your download is sent. Nothing is written to a database and we keep no copy.'
+				heading: 'In your browser — GIF, ICO, PDF',
+				body: 'These formats are also generated on your device. An ICO file contains six icon sizes. When you convert an animated GIF to PDF, each frame gets its own page.'
 			},
 			{
 				heading: 'The limits we actually enforce',
-				body: '20 MB per file, checked in your browser before anything is sent. Server-side conversions are cut off after 20 seconds, are limited to 30 requests per minute per IP address, and are checked byte by byte to confirm the upload really is an image.'
+				body: 'Your browser checks the 20 MB limit per file before the conversion starts.'
 			},
 			{
 				heading: 'What we do not do',
@@ -337,11 +328,11 @@ export const en = {
 		items: [
 			{
 				q: 'Are my files uploaded to a server?',
-				a: 'It depends on the target format. JPG, PNG and WEBP are encoded by your own browser, so those files never leave your device. GIF, ICO and PDF have no browser encoder: the image is sent to our server over an encrypted connection, converted in memory, returned to you and discarded. We keep no copy of it and store nothing in a database.'
+				a: 'Your files stay on your device for every format. Your browser converts and resizes them.'
 			},
 			{
 				q: 'What is the maximum file size?',
-				a: '20 MB per image. Your browser checks the size before anything is uploaded, so an oversized file is rejected immediately instead of failing halfway through. There is no limit on how many images you convert.'
+				a: '20 MB per image. Your browser checks the size before conversion, so an oversized file is rejected immediately instead of failing halfway through. There is no limit on how many images you convert.'
 			},
 			{
 				q: 'Which formats can I convert between?',
@@ -361,11 +352,11 @@ export const en = {
 			},
 			{
 				q: 'What happens when I convert an animated GIF?',
-				a: 'Only the first frame survives. JPG, PNG and WEBP output is a still image, so an animated GIF converted to one of them keeps its opening frame and drops the rest. Converting to GIF leaves an existing animation intact.'
+				a: 'JPG, PNG, WEBP and ICO use the first frame. GIF keeps the animation. PDF puts each frame on its own page.'
 			},
 			{
 				q: 'Is Convetta free?',
-				a: 'Yes, and there is no account to create. The only limits are technical ones: 20 MB per file, and server-side conversions are rate limited so that one visitor cannot take over the queue.'
+				a: 'Yes. You can convert images up to 20 MB each without an account.'
 			},
 			{
 				q: 'Does it work on phones and tablets?',

@@ -1,8 +1,6 @@
 import { localeFromPath } from '$lib/i18n/paths';
 import type { LayoutLoad } from './$types';
 
-// Sayfalar build sirasinda onceden uretiliyor; yalnizca /api/convert calisma
-// zamani gerektiriyor (bkz. routes/api/convert/+server.ts).
 export const prerender = true;
 export const ssr = true;
 export const trailingSlash = 'always';

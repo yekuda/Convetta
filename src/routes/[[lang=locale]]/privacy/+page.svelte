@@ -4,7 +4,7 @@
 	const locale = getLocale();
 
 	// Politikanin son guncellenme tarihi; ceviriden bagimsiz tek kaynak.
-	const UPDATED = '2026-08-16';
+	const UPDATED = '2026-12-10';
 
 	let updatedLabel = $derived(
 		new Intl.DateTimeFormat(locale.current === 'tr' ? 'tr-TR' : 'en-GB', {

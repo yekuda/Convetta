@@ -3,20 +3,11 @@
 	import { localizePath } from '$lib/i18n/paths';
 	import { getLocale } from '$lib/state/locale.svelte';
 
-	/**
-	 * Dosyalarin nereye gittigini anlatan bolum. Metinlerdeki her sayi ve her
-	 * istisna kodla ayni olmali: sinirlar $lib/formats ve $lib/server icinde,
-	 * ICO'nun gecici dosyasi ise $lib/server/magick icinde tanimli.
-	 *
-	 * Ilk iki madde dosyanin cihazda kalip kalmadigini anlatiyor; kenar cizgisi
-	 * format tablosundaki yesil/kehribar rozetlerle ayni anlami tasiyor. Sira
-	 * sozlukte sabit oldugu icin vurgu dizinden veriliyor.
-	 */
 	const locale = getLocale();
 
 	const ACCENTS = [
 		'border-l-green-500 dark:border-l-green-400',
-		'border-l-amber-500 dark:border-l-amber-400',
+		'border-l-green-500 dark:border-l-green-400',
 		'border-l-gray-300 dark:border-l-slate-600',
 		'border-l-gray-300 dark:border-l-slate-600'
 	];

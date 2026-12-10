@@ -1,20 +1,7 @@
-import {
-	isServerFormat,
-	MAX_FILE_BYTES,
-	MIME_BY_FORMAT,
-	needsOpaqueBackground,
-	type CanvasFormat,
-	type TargetFormat
-} from './formats';
+import { MAX_FILE_BYTES, MIME_BY_FORMAT, needsOpaqueBackground, type TargetFormat } from './formats';
 
 /** Ceviri anahtarina karsilik gelen hata kodu; metin katmani UI'da eklenir. */
-export type ConversionErrorCode =
-	| 'notImage'
-	| 'tooLarge'
-	| 'decode'
-	| 'encode'
-	| 'server'
-	| 'unavailable';
+export type ConversionErrorCode = 'notImage' | 'tooLarge' | 'decode' | 'encode';
 
 export class ConversionError extends Error {
 	readonly code: ConversionErrorCode;
@@ -81,13 +68,6 @@ export interface ConversionResult {
 	height: number;
 }
 
-/**
- * Görseli hedef formata cevirir.
- *
- * JPEG/PNG/WEBP tamamen tarayicida, Canvas API ile uretilir ve dosya cihazdan
- * hic cikmaz. GIF/ICO/PDF icin tarayicida kodlayici yok; bunlar /api/convert
- * uzerinden ImageMagick'e gider. En-boy orani her iki yolda da korunur.
- */
 export async function convertImage(
 	file: File,
 	format: TargetFormat,
@@ -96,74 +76,39 @@ export async function convertImage(
 	const invalid = validateFile(file);
 	if (invalid) throw new ConversionError(invalid);
 
-	if (isServerFormat(format)) return convertOnServer(file, format);
-	return convertWithCanvas(file, format, quality);
-}
-
-/** Sunucu ucu: yalnizca tarayicinin uretemedigi ciktilar icin. */
-async function convertOnServer(file: File, format: TargetFormat): Promise<ConversionResult> {
-	let response: Response;
+	const source = await decode(file);
 	try {
-		response = await fetch(`/api/convert?format=${encodeURIComponent(format)}`, {
-			method: 'POST',
-			headers: { 'Content-Type': file.type || 'application/octet-stream' },
-			body: file
-		});
-	} catch {
-		throw new ConversionError('server');
-	}
+		const { width, height } = dimensions(source);
+		if (!width || !height) throw new ConversionError('decode');
 
-	// 429 (hız sınırı) ve 503 (kuyruk dolu) geçici durumlar: kullanıcıya
-	// "başarısız oldu" demek yanıltıcı olur, birazdan tekrar denemesi yeterli.
-	if (response.status === 429 || response.status === 503) {
-		throw new ConversionError('unavailable');
-	}
-	if (!response.ok) throw new ConversionError('server');
+		if (format === 'gif' || format === 'ico' || format === 'pdf') {
+			const { encodeImage } = await import('./encodeImage');
+			const blob = await encodeImage(file, source, width, height, format);
+			return { blob, width: 0, height: 0 };
+		}
 
-	const blob = await response.blob();
-	if (blob.size === 0) throw new ConversionError('server');
-	// Sunucu ciktisinda piksel olculerini olcmuyoruz: ICO ve PDF icin anlamli
-	// bir tek olcu yok, GIF icin de kaynakla ayni kaliyor.
-	return { blob, width: 0, height: 0 };
-}
+		const canvas = document.createElement('canvas');
+		canvas.width = width;
+		canvas.height = height;
+		const ctx = canvas.getContext('2d');
+		if (!ctx) throw new ConversionError('encode');
 
-async function convertWithCanvas(
-	file: File,
-	format: CanvasFormat,
-	quality: number
-): Promise<ConversionResult> {
-	let source: ImageBitmap | HTMLImageElement;
-	try {
-		source = await decode(file);
-	} catch {
-		throw new ConversionError('decode');
-	}
+		if (needsOpaqueBackground(format)) {
+			ctx.fillStyle = '#ffffff';
+			ctx.fillRect(0, 0, width, height);
+		}
+		ctx.drawImage(source, 0, 0);
 
-	const { width, height } = dimensions(source);
-	if (!width || !height) {
+		const mime = MIME_BY_FORMAT[format];
+		const blob = await toBlob(canvas, mime, quality);
+		// Desteklenmeyen bir MIME için toBlob sessizce PNG döndürebilir.
+		if (!blob || blob.type !== mime) throw new ConversionError('encode');
+
+		return { blob, width, height };
+	} catch (error) {
+		if (error instanceof ConversionError) throw error;
+		throw new ConversionError('encode');
+	} finally {
 		if ('close' in source) source.close();
-		throw new ConversionError('decode');
 	}
-
-	const canvas = document.createElement('canvas');
-	canvas.width = width;
-	canvas.height = height;
-	const ctx = canvas.getContext('2d');
-	if (!ctx) throw new ConversionError('encode');
-
-	if (needsOpaqueBackground(format)) {
-		ctx.fillStyle = '#ffffff';
-		ctx.fillRect(0, 0, width, height);
-	}
-	ctx.drawImage(source, 0, 0);
-	if ('close' in source) source.close();
-
-	const mime = MIME_BY_FORMAT[format];
-	const blob = await toBlob(canvas, mime, quality);
-
-	// Tarayici istenen kodlayiciya sahip degilse toBlob sessizce PNG dondurur.
-	// Yanlis formatli bir cikti indirtmek yerine acik hata veriliyor.
-	if (!blob || blob.type !== mime) throw new ConversionError('encode');
-
-	return { blob, width, height };
 }

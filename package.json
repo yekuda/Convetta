@@ -23,7 +23,6 @@
     "ico",
     "pdf",
     "sveltekit",
-    "imagemagick",
     "privacy"
   ],
   "engines": {
@@ -33,12 +32,11 @@
     "dev": "vite dev",
     "build": "vite build",
     "preview": "vite preview",
-    "start": "node server/index.js",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "test": "vitest run"
   },
   "devDependencies": {
-    "@sveltejs/adapter-node": "^5.5.7",
+    "@sveltejs/adapter-static": "^3.0.11",
     "@sveltejs/kit": "^2.70.2",
     "@sveltejs/vite-plugin-svelte": "^7.3.0",
     "@types/node": "^26.5.1",
@@ -53,6 +51,9 @@
     "vitest": "^5.0.0"
   },
   "dependencies": {
+    "gifenc": "^1.0.3",
+    "image-in-browser": "^3.9.0",
+    "jspdf": "^4.2.1",
     "jszip": "^3.10.2"
   }
 }

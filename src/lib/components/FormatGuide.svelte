@@ -2,21 +2,9 @@
 	import PageSection from './PageSection.svelte';
 	import { localizePath } from '$lib/i18n/paths';
 	import { getLocale } from '$lib/state/locale.svelte';
-	import { EXTENSION_BY_FORMAT, isCanvasFormat, TARGET_FORMATS } from '$lib/formats';
 
 	const locale = getLocale();
 
-	/**
-	 * "Nerede dönüşür?" sütunu çeviriden değil koddan geliyor: bir format
-	 * canvas'tan sunucuya taşındığında tablo kendiliğinden düzeliyor. Eşleme
-	 * satırın sırasına değil etiketine bakıyor (JPG -> jpeg).
-	 */
-	const FORMAT_BY_LABEL = new Map(TARGET_FORMATS.map((f) => [EXTENSION_BY_FORMAT[f], f]));
-
-	function runsInBrowser(label: string): boolean {
-		const format = FORMAT_BY_LABEL.get(label.toLowerCase());
-		return format !== undefined && isCanvasFormat(format);
-	}
 </script>
 
 <PageSection id="guide" title={locale.dict.guide.title} intro={locale.dict.guide.intro}>
@@ -47,14 +35,10 @@
 					<th scope="col" class="py-3 pr-4 font-semibold text-gray-800 dark:text-white">
 						{locale.dict.guide.columns.compression}
 					</th>
-					<th scope="col" class="py-3 font-semibold text-gray-800 dark:text-white">
-						{locale.dict.guide.columns.where}
-					</th>
 				</tr>
 			</thead>
 			<tbody>
 				{#each locale.dict.guide.rows as row (row.format)}
-					{@const inBrowser = runsInBrowser(row.format)}
 					<tr class="border-b border-gray-100 last:border-0 dark:border-slate-700/60">
 						<th scope="row" class="py-4 pr-4 align-top font-semibold text-gray-800 dark:text-white">
 							{row.format}
@@ -64,15 +48,6 @@
 							{row.transparency}
 						</td>
 						<td class="py-4 pr-4 align-top text-gray-600 dark:text-slate-300">{row.compression}</td>
-						<td class="py-4 align-top">
-							<span
-								class="inline-block whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium {inBrowser
-									? 'bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-200'
-									: 'bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-100'}"
-							>
-								{inBrowser ? locale.dict.guide.inBrowser : locale.dict.guide.onServer}
-							</span>
-						</td>
 					</tr>
 				{/each}
 			</tbody>

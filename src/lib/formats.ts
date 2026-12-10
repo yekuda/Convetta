@@ -1,18 +1,5 @@
-/** Canvas ile dogrudan tarayicida uretilen formatlar; dosya cihazdan cikmaz. */
-export const CANVAS_FORMATS = ['jpeg', 'png', 'webp'] as const;
-export type CanvasFormat = (typeof CANVAS_FORMATS)[number];
-
-/**
- * Tarayicinin uretemedigi formatlar. `canvas.toBlob('image/gif')` hicbir buyuk
- * tarayicida desteklenmiyor ve sessizce PNG dondurur; ICO ve PDF icin de
- * kodlayici yok. Bunlar /api/convert uzerinden ImageMagick ile uretiliyor:
- * dosya sunucuya gidiyor, cikti dondukten sonra hicbir yerde saklanmiyor.
- */
-export const SERVER_FORMATS = ['gif', 'ico', 'pdf'] as const;
-export type ServerFormat = (typeof SERVER_FORMATS)[number];
-
-export const TARGET_FORMATS = [...CANVAS_FORMATS, ...SERVER_FORMATS] as const;
-export type TargetFormat = CanvasFormat | ServerFormat;
+export const TARGET_FORMATS = ['jpeg', 'png', 'webp', 'gif', 'ico', 'pdf'] as const;
+export type TargetFormat = (typeof TARGET_FORMATS)[number];
 
 export const MIME_BY_FORMAT: Record<TargetFormat, string> = {
 	jpeg: 'image/jpeg',
@@ -31,14 +18,6 @@ export const EXTENSION_BY_FORMAT: Record<TargetFormat, string> = {
 	ico: 'ico',
 	pdf: 'pdf'
 };
-
-export function isCanvasFormat(format: TargetFormat): format is CanvasFormat {
-	return (CANVAS_FORMATS as readonly string[]).includes(format);
-}
-
-export function isServerFormat(format: TargetFormat): format is ServerFormat {
-	return (SERVER_FORMATS as readonly string[]).includes(format);
-}
 
 /** Kalite ayari yalnizca kayipli canvas kodlayicilarinda anlamli. */
 export function supportsQuality(format: TargetFormat): boolean {

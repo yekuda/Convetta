@@ -10,7 +10,7 @@ Bu dosya, bu depoda çalışan ajanlara yön verir.
 
 Convetta — ücretsiz online görsel dönüştürücü ve boyutlandırıcı
 ([www.convetta.com](https://www.convetta.com)). SvelteKit 2 + Svelte 5 (rune'lar),
-`adapter-node`, TypeScript, Tailwind. Docker imajı Dokploy üzerinde çalışıyor.
+`adapter-static`, TypeScript, Tailwind. Statik çıktı Cloudflare Pages’e yüklenir.
 
 Depo bir zamanlar hem statik HTML siteyi hem de SvelteKit yeniden yazımını
 barındırıyordu; **taşıma tamamlandı**. Kökteki `*.html`, `tr/`, `assets/`,
@@ -21,16 +21,13 @@ yorumla karşılaşırsan güncel karşılığını `src/` altında ara.
 
 ```bash
 npm run dev          # Vite gelistirme sunucusu -> http://localhost:4470
-npm run build        # adapter-node -> build/
-npm start            # server/index.js (build/ gerektirir) -> http://localhost:3000
+npm run build        # adapter-static -> build/
 npm run preview      # SvelteKit'in kendi onizleme sunucusu
 npm run check        # svelte-kit sync + svelte-check
-npm test             # vitest run  (10 dosya, 71 test) - Node >= 22.12 gerekir
+npm test             # vitest run - Node >= 22.12 gerekir
 
 npx vitest run src/lib/convert.test.ts     # tek dosya
 npx vitest run -t "test adi"               # tek test
-
-docker build -t convetta . && docker run --rm -p 8787:8787 convetta
 ```
 
 `package-lock.json` **depoda** ve hem Dockerfile hem CI `npm ci` kullanıyor. Kilidi
@@ -42,47 +39,14 @@ Bağımlılık güncellemek istiyorsan `npm install <paket>` ile lock'u güncell
 
 ## Dönüştürme mimarisi
 
-Dönüşüm, formatın **tarayıcıda üretilebilirliğine** göre ikiye ayrılmış:
+Tüm dönüşümler tarayıcıda çalışır. `src/lib/convert.ts` görseli çözer, JPG, PNG
+ve WEBP çıktısını Canvas ile üretir ve tarayıcının döndürdüğü MIME türünü doğrular.
+`canvas.toBlob` desteklenmeyen bir MIME istendiğinde sessizce PNG döndürebilir.
 
-- **Tarayıcıda (canvas):** JPG, PNG, WEBP — `src/lib/convert.ts`. Dosya cihazdan çıkmaz.
-- **Sunucuda (ImageMagick):** GIF, ICO, PDF — `src/lib/server/magick.ts`,
-  `POST /api/convert?format=<...>`. Gövde **ham ikili veri**, multipart değil.
-
-`canvas.toBlob` desteklemediği bir MIME istendiğinde hata vermez, **sessizce PNG
-döndürür**. `convert.ts` bu yüzden çıktının `blob.type` değerini doğrulayıp
-uyuşmazsa `ConversionError('encode')` atar. Yeni bir hedef format eklerken
-`src/lib/formats.ts` içindeki `CANVAS_FORMATS` / `SERVER_FORMATS` ayrımını bu
-tuzağa göre koru — ayrım tam da bunun için var.
-
-Sunucu tarafı sınırlar: 20 MB gövde, 20 sn zaman aşımı, IP başına dakikada 30
-istek (`src/lib/server/rateLimit.ts`), sınırlı eşzamanlı dönüşüm yuvası. Girdi türü
-**dosya adına değil ilk baytlara** bakılarak doğrulanır (`sniffImageType`), böylece
-ImageMagick'e yalnızca raster görsel ulaşır — imajda Ghostscript kurulu olduğu için
-PDF/PS girdisini engellemek güvenlik açısından zorunlu.
-
-`magick` kabuktan geçmeden `spawn` ile çalıştırılır; bellek/alan/boyut limitleri ve
-`-limit disk 0` sıkıştırma bombalarına karşı. ICO stdout'a yazamayan derlemeler
-yüzünden `/tmp`'e yazılıp okunur ve hemen silinir.
-
-## Kendi sunucu girdisi
-
-Üretimde `build/index.js` değil `server/index.js` çalışıyor. Tek sebebi: **non-www →
-www yönlendirmesinin, önceden üretilmiş dosyalar sunulmadan önce yapılması
-gerekmesi.** adapter-node'un hazır girdisi isteği doğrudan handler'a verir ve statik
-dosya handler'ın içinden, hook'lardan önce çıkar.
-
-Aynı sebeple güvenlik başlıkları **iki yerde birden** uygulanıyor:
-`server/index.js` (önceden üretilmiş sayfaları kapsar) ve `src/hooks.server.ts`
-(geliştirme sunucusunu kapsar). Tek kaynak `server/security.js`; yalnızca birini
-güncellemek sessiz bir boşluk bırakır. Node `writeHead` değerini `setHeader`'ın
-üzerine yazdığı için başlık iki kez gönderilmez.
-
-Traefik HTTPS'i sonlandırıp `X-Forwarded-Proto` gönderdiği için uygulama konteyner
-içinde düz HTTP dinler; yönlendirmelerde şema bu başlıktan okunur.
-
-CSP `unsafe-inline` içeriyor çünkü SvelteKit hydration verisini ve `app.html`'deki
-FOUC önleyen tema betiğini satır içi çalıştırıyor; asıl koruma `default-src 'self'`
-+ `object-src 'none'`.
+`src/lib/encodeImage.ts` GIF, çok boyutlu ICO ve PDF çıktılarını üretir. GIF
+ve hareketli WebP karelerini `image-in-browser` çözer. GIF çıktısı için
+`gifenc`, PDF için `jsPDF` kullanılır. Dosya başına 20 MB sınırı
+`src/lib/formats.ts` içinde tanımlıdır.
 
 ## Yönlendirme ve i18n
 
@@ -94,19 +58,17 @@ FOUC önleyen tema betiğini satır içi çalıştırıyor; asıl koruma `defaul
   türetildiği için yeni bir anahtar `tr.ts` güncellenmeden derlenmez.
 - Çeviri metinleri HTML olarak değil metin olarak basılıyor — `fill()` kaçışlama
   yapmaz, bu varsayımı bozma.
-- Sayfalar önceden üretiliyor (`+layout.ts` içinde `prerender`); yalnızca
-  `/api/convert` çalışma zamanı gerektiriyor ve `prerender = false` ile işaretli.
+- Sayfalar önceden üretiliyor (`+layout.ts` içinde `prerender`). Dil sürümleri
+  her rotanın `entries` fonksiyonunda listelenir.
 
 Yönlendirme, kanonik adres ya da yol yapısını değiştirirken `paths.ts`,
-`server/canonical.js` ve `static/sitemap*.xml` arasındaki tutarlılığı koru.
+`static/_redirects` ve `static/sitemap*.xml` arasındaki tutarlılığı koru.
 
 ## Dikkat edilecekler
 
-**Dockerfile build sırasında ImageMagick kodlayıcılarını doğruluyor.** Eksik
-kodlayıcı hata vermez, sessizce boş çıktı üretir — bu yüzden `PNG JPEG WEBP GIF ICO
-PDF` kontrolü var ve biri eksikse imaj hiç üretilmez. Yeni format eklersen ilgili
-`imagemagick-<format>` apk paketini ve bu listeyi güncelle. `magick.ts` ayrıca
-açılışta kodlayıcıları yoklar ve eksik formatı 500 yerine açık bir 501 ile reddeder.
+**Pages yapılandırması.** Güvenlik başlıkları `static/_headers`, Türkçe dil
+öneki yönlendirmeleri `static/_redirects` içindedir. Yerel önizleme için
+`npm run preview` kullan. Pages kurallarını yayımlanan adreste doğrula.
 
 **Tailwind yapılandırması `tailwind.app.config.js`, PostCSS zinciri
 `vite.config.ts` içinden veriliyor.** Kökte bilerek `postcss.config.js` yok. JS

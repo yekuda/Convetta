@@ -10,6 +10,5 @@
 User-agent: *
 Content-Signal: search=yes, ai-input=yes, ai-train=no
 Allow: /
-Disallow: /api/
 
 Sitemap: https://www.convetta.com/sitemap.xml
