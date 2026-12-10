@@ -1,17 +1,8 @@
 /**
- * Guvenlik basliklari. Tek kaynak burasi: hem sunucu girdisi (server/index.js)
- * hem de SvelteKit hook'u (src/hooks.server.ts) bunu okuyor.
- *
- * Neden iki yerde birden uygulaniyor: sayfalar prerender ediliyor ve
- * adapter-node prerender edilmis dosyalari hook calismadan once sunuyor.
- * Hook yalnizca SSR ile uretilen yanitlari kapsiyordu, yani sitenin gercek
- * sayfalari uzun sure hicbir guvenlik basligi tasimadi. Sunucu katmani
- * bosluğu dolduruyor; hook ise gelistirme sunucusunda (vite) ayni basliklarin
- * gecerli olmasini sagliyor.
- *
- * Ikisi cakismaz: Node, writeHead ile gonderilen degeri setHeader ile
- * konulanin uzerine yazar, bu yuzden SSR yanitlarinda hook'un degeri gecerli
- * olur ve baslik iki kez gonderilmez.
+ * Guvenlik basliklari. SvelteKit hook'u (src/hooks.server.ts) bunu okuyor,
+ * boylece gelistirme sunucusunda (vite) ayni basliklar gecerli oluyor.
+ * Canlida site statik ve basliklari Cloudflare Pages static/_headers
+ * dosyasindan veriyor; ikisi ayni tutulmali.
  */
 
 const CSP = [

@@ -30,7 +30,7 @@ npx vitest run src/lib/convert.test.ts     # tek dosya
 npx vitest run -t "test adi"               # tek test
 ```
 
-`package-lock.json` **depoda** ve hem Dockerfile hem CI `npm ci` kullanıyor. Kilidi
+`package-lock.json` **depoda** ve CI `npm ci` kullanıyor. Kilidi
 `.gitignore`'a geri alma, `npm install`'a geri dönme: kilitsiz build her çalışmada
 registry'den sıfırdan çözer ve aynı commit bir gün yeşil ertesi gün kırmızı olur.
 2026-09-12'de tam olarak bu oldu — 28 Ağustos'tan beri kayan 75 paketten biri npm 10'u
